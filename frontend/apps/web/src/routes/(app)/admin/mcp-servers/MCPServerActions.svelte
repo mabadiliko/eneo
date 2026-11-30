@@ -16,6 +16,10 @@
   import MCPServerDialog from "./MCPServerDialog.svelte";
   import DeleteMCPDialog from "./DeleteMCPDialog.svelte";
   import type { components } from "@eneo/eneo-js";
+  import { toast } from "$lib/components/toast";
+  import { toastError } from "$lib/core/errors/toastError";
+  import { useMcpOAuthConnect } from "$lib/features/mcp/McpOAuthConnectService.svelte";
+  import { isMcpAuthorizationRequired } from "$lib/features/mcp/oauthRemedy";
 
   type MCPServerSettings = components["schemas"]["MCPServerSettingsPublic"];
 
@@ -52,13 +56,33 @@
     ]);
   }
 
+  // An OAuth server syncs through the acting admin's own connection. Without
+  // one, offer to connect; the popup must open on a click of its own, so it
+  // goes on the toast's action rather than straight after the failed sync.
+  const oauthConnect = useMcpOAuthConnect();
+
+  async function connectAndSync() {
+    const result = await oauthConnect.connect(mcpServer.mcp_server_id);
+    if (result.success) {
+      await syncTools();
+    } else {
+      toastError(result.error, m.mcp_oauth_connect_failed());
+    }
+  }
+
   async function syncTools() {
     syncing = true;
     try {
       await eneo.mcpServers.syncTools({ mcp_server_id: mcpServer.mcp_server_id });
       await Promise.all([invalidate("spaces:data"), invalidate("admin:tools")]);
     } catch (error) {
-      console.error("Failed to sync tools:", error);
+      if (isMcpAuthorizationRequired(error)) {
+        toast.info(m.mcp_oauth_connect_to_sync(), {
+          action: { label: m.connect(), onClick: () => void connectAndSync() }
+        });
+      } else {
+        toastError(error, m.sync_tools());
+      }
     } finally {
       syncing = false;
     }

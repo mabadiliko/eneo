@@ -12,6 +12,7 @@
   import { m } from "$lib/paraglide/messages";
   import { getErrorMessage } from "$lib/core/errors/getErrorMessage";
   import { useMcpOAuthConnect } from "$lib/features/mcp/McpOAuthConnectService.svelte";
+  import { isMcpAuthorizationRequired } from "$lib/features/mcp/oauthRemedy";
   import { invalidate } from "$app/navigation";
   import { untrack } from "svelte";
   import type { Eneo, components } from "@eneo/eneo-js";
@@ -163,7 +164,7 @@
       syncNeedsAuthorization = false;
       await Promise.all([invalidate("spaces:data"), invalidate("admin:tools")]);
     } catch (error) {
-      if (getErrorMessage(error).startsWith("mcp_authorization_required")) {
+      if (isMcpAuthorizationRequired(error)) {
         syncNeedsAuthorization = true;
       } else {
         console.error("Failed to sync tools:", error);

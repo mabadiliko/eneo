@@ -4,6 +4,8 @@
  * result's meta; the chat renders it as a connect action on the tool step.
  */
 
+import { EneoError } from "@eneo/eneo-js";
+
 export const AUTHORIZATION_REMEDY_KEY = "eneo/authorization_required";
 
 export type AuthorizationRemedy = {
@@ -16,6 +18,19 @@ export type AuthorizationRemedy = {
   connect_url?: string;
   reason?: string;
 };
+
+/**
+ * Whether an API error says the acting user has not authorized Eneo at an
+ * OAuth MCP server yet (a tool sync, for example). The backend answers 400
+ * BAD_REQUEST (9007) with the remedy code as the message's prefix.
+ */
+export function isMcpAuthorizationRequired(error: unknown): boolean {
+  return (
+    error instanceof EneoError &&
+    typeof error.message === "string" &&
+    error.message.startsWith("mcp_authorization_required")
+  );
+}
 
 export function authorizationRemedy(
   toolCall: { meta?: Record<string, unknown> | null } | null | undefined
