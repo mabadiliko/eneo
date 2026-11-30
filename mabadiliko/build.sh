@@ -6,6 +6,9 @@
 #   ref        commit to build (default: v2.3.2-mcp-oauth). Only committed
 #              content is built, taken with `git archive`.
 #   --no-push  build only; leave the images on the build host.
+#   TAG=…      env override for the image tag. The default names the PR head
+#              only, so a build with fork-only fixes on top needs its own tag,
+#              e.g. TAG=v2.3.2-pr1119-ed61d39-$(git rev-parse --short HEAD).
 #
 # By default it builds from this clone on this machine. To build on another
 # machine (the frontend build wants an 8 GB Node heap), set BUILD_HOST to an
@@ -25,7 +28,7 @@ REF=${1:-v2.3.2-mcp-oauth}
 
 VERSION=2.3.2           # the app version Eneo reports; the base release
 PR_HEAD=ed61d39         # head of eneo-ai/eneo#1119 that this branch carries
-TAG="v${VERSION}-pr1119-${PR_HEAD}"
+TAG=${TAG:-"v${VERSION}-pr1119-${PR_HEAD}"}
 REG=ghcr.io/mabadiliko
 SOURCE_URL=https://github.com/mabadiliko/eneo
 BUILD_HOST=${BUILD_HOST:-}

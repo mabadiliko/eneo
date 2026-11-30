@@ -19,6 +19,13 @@ upstream release and has no support from the Eneo project.
    follows v2.3.2's last migration (`202610261200`) instead of `202610191000`.
    Without it, the migrations have two heads.
 4. This folder.
+5. Fork-only fix (2026-11-30): "Sync tools" in an MCP server's row menu
+   (Admin → MCP servers → "…") swallowed the `mcp_authorization_required`
+   answer for OAuth servers. It now offers "Connect" in a toast and syncs
+   after connecting. Worth proposing on the PR.
+
+Images with item 5 carry the fork commit in the tag:
+`v2.3.2-pr1119-ed61d39-<commit>` (`TAG=` for `build.sh`).
 
 `frontend/apps/web-next` gets only regenerated API types from the PR, so its
 image isn't built here; use upstream's v2.3.2 one if you need it.
